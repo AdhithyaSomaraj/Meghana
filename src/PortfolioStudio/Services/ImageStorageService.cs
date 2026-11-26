@@ -59,13 +59,45 @@ public class ImageStorageService : IImageStorageService
             return false;
         }
 
+        if (!HasValidMagicBytes(file, ext))
+        {
+            errorMessage = "File contents do not match a valid JPG, PNG, WEBP, or GIF image.";
+            return false;
+        }
+
         return true;
+    }
+
+    private static bool HasValidMagicBytes(IFormFile file, string ext)
+    {
+        Span<byte> header = stackalloc byte[12];
+        using var stream = file.OpenReadStream();
+        var bytesRead = stream.Read(header);
+        if (bytesRead < 4)
+            return false;
+
+        return ext.ToLowerInvariant() switch
+        {
+            ".jpg" or ".jpeg" => bytesRead >= 3 && header[0] == 0xFF && header[1] == 0xD8 && header[2] == 0xFF,
+            ".png" => bytesRead >= 8 &&
+                      header[0] == 0x89 && header[1] == 0x50 && header[2] == 0x4E && header[3] == 0x47 &&
+                      header[4] == 0x0D && header[5] == 0x0A && header[6] == 0x1A && header[7] == 0x0A,
+            ".gif" => bytesRead >= 6 &&
+                      header[0] == (byte)'G' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'8' &&
+                      (header[4] == (byte)'7' || header[4] == (byte)'9') && header[5] == (byte)'a',
+            ".webp" => bytesRead >= 12 &&
+                       header[0] == (byte)'R' && header[1] == (byte)'I' && header[2] == (byte)'F' && header[3] == (byte)'F' &&
+                       header[8] == (byte)'W' && header[9] == (byte)'E' && header[10] == (byte)'B' && header[11] == (byte)'P',
+            _ => false
+        };
     }
 
     public async Task<string> SaveImageAsync(IFormFile file, string folder, CancellationToken ct = default)
     {
         if (!IsValidImage(file, out var error))
             throw new InvalidOperationException(error ?? "Invalid image file.");
+
+        var normalizedFolder = NormalizeFolderPath(folder);
 
         var cloudName = _config["Cloudinary:CloudName"];
         var apiKey = _config["Cloudinary:ApiKey"];
@@ -75,20 +107,27 @@ public class ImageStorageService : IImageStorageService
             !string.IsNullOrWhiteSpace(apiKey) &&
             !string.IsNullOrWhiteSpace(apiSecret))
         {
-            return await UploadToCloudinaryAsync(file, folder, cloudName, apiKey, apiSecret, ct);
+            return await UploadToCloudinaryAsync(file, normalizedFolder, cloudName, apiKey, apiSecret, ct);
         }
 
-        return await SaveLocallyAsync(file, folder, ct);
+        return await SaveLocallyAsync(file, normalizedFolder, ct);
     }
 
-    private async Task<string> SaveLocallyAsync(IFormFile file, string folder, CancellationToken ct)
+    private static string NormalizeFolderPath(string folder)
     {
-        var safeFolder = string.Concat(folder.Where(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_'));
-        if (string.IsNullOrWhiteSpace(safeFolder))
-            safeFolder = "general";
+        var segments = folder
+            .Split(['/', '\\'], StringSplitOptions.RemoveEmptyEntries)
+            .Select(seg => string.Concat(seg.Where(ch => char.IsLetterOrDigit(ch) || ch == '-' || ch == '_')))
+            .Where(seg => !string.IsNullOrWhiteSpace(seg))
+            .ToArray();
 
+        return segments.Length > 0 ? string.Join('/', segments) : "general";
+    }
+
+    private async Task<string> SaveLocallyAsync(IFormFile file, string normalizedFolder, CancellationToken ct)
+    {
         var webRoot = _env.WebRootPath ?? Path.Combine(_env.ContentRootPath, "wwwroot");
-        var uploadDir = Path.Combine(webRoot, "uploads", safeFolder);
+        var uploadDir = Path.Combine(webRoot, "uploads", normalizedFolder.Replace('/', Path.DirectorySeparatorChar));
         Directory.CreateDirectory(uploadDir);
 
         var ext = Path.GetExtension(file.FileName).ToLowerInvariant();
@@ -98,7 +137,7 @@ public class ImageStorageService : IImageStorageService
         await using var stream = new FileStream(fullPath, FileMode.Create);
         await file.CopyToAsync(stream, ct);
 
-        return $"/uploads/{safeFolder}/{fileName}";
+        return $"/uploads/{normalizedFolder}/{fileName}";
     }
 
     private async Task<string> UploadToCloudinaryAsync(

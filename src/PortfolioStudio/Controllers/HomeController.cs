@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using Microsoft.EntityFrameworkCore;
 using PortfolioStudio.Data;
 using PortfolioStudio.Models;
@@ -24,6 +25,7 @@ public class HomeController : Controller
 
     [HttpPost("/contact")]
     [ValidateAntiForgeryToken]
+    [EnableRateLimiting("contact")]
     public async Task<IActionResult> Contact(ContactFormModel form)
     {
         var isAjax = string.Equals(Request.Headers.XRequestedWith, "XMLHttpRequest", StringComparison.OrdinalIgnoreCase);
@@ -73,6 +75,9 @@ public class HomeController : Controller
     [HttpGet("/portfolio/{slug}")]
     public async Task<IActionResult> ProjectDetail(string slug)
     {
+        if (string.IsNullOrWhiteSpace(slug))
+            return NotFound();
+
         var isAdmin = User.Identity?.IsAuthenticated == true && User.IsInRole("Admin");
 
         var project = await _db.Projects

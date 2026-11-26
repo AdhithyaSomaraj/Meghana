@@ -29,15 +29,19 @@
                     <a href="#contact" class="btn btn-outline-glass px-4 py-2.5">
                         Contact Me
                     </a>
-                    @if (!string.IsNullOrWhiteSpace(Model.Profile.LinkedInUrl))
+                    @{
+                        var safeLinkedIn = PortfolioStudio.Services.UrlSafetyHelper.ToSafeExternalOrAnchorUrl(Model.Profile.LinkedInUrl);
+                        var safeGitHub = PortfolioStudio.Services.UrlSafetyHelper.ToSafeExternalOrAnchorUrl(Model.Profile.GitHubUrl);
+                    }
+                    @if (!string.IsNullOrWhiteSpace(safeLinkedIn))
                     {
-                        <a href="@Model.Profile.LinkedInUrl" target="_blank" rel="noopener" class="btn btn-outline-glass px-3 py-2.5" aria-label="LinkedIn">
+                        <a href="@safeLinkedIn" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glass px-3 py-2.5" aria-label="LinkedIn">
                             <i class="bi bi-linkedin"></i>
                         </a>
                     }
-                    @if (!string.IsNullOrWhiteSpace(Model.Profile.GitHubUrl))
+                    @if (!string.IsNullOrWhiteSpace(safeGitHub))
                     {
-                        <a href="@Model.Profile.GitHubUrl" target="_blank" rel="noopener" class="btn btn-outline-glass px-3 py-2.5" aria-label="GitHub">
+                        <a href="@safeGitHub" target="_blank" rel="noopener noreferrer" class="btn btn-outline-glass px-3 py-2.5" aria-label="GitHub">
                             <i class="bi bi-github"></i>
                         </a>
                     }

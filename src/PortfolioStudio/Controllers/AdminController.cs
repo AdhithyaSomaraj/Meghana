@@ -13,6 +13,7 @@ using PortfolioStudio.ViewModels;
 namespace PortfolioStudio.Controllers;
 
 [Authorize(Roles = "Admin")]
+[ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
 public class AdminController : Controller
 {
     private readonly PortfolioDbContext _db;
@@ -113,9 +114,19 @@ public class AdminController : Controller
 
     [HttpPost("/Admin/Projects/Create")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> CreateProject(ProjectFormViewModel model)
     {
         model.AvailableCategories = await _db.Categories.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).ToListAsync();
+
+        if (!model.AvailableCategories.Any(c => c.CategoryId == model.CategoryId))
+            ModelState.AddModelError(nameof(model.CategoryId), "Selected category does not exist.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.LiveUrl))
+            ModelState.AddModelError(nameof(model.LiveUrl), "Live URL must start with http:// or https://.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.RepoUrl))
+            ModelState.AddModelError(nameof(model.RepoUrl), "Repository URL must start with http:// or https://.");
 
         if (model.ThumbnailFile == null)
         {
@@ -219,6 +230,7 @@ public class AdminController : Controller
 
     [HttpPost("/Admin/Projects/Edit/{id:int}")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(30_000_000)]
     public async Task<IActionResult> EditProject(int id, ProjectFormViewModel model)
     {
         var project = await _db.Projects
@@ -232,6 +244,15 @@ public class AdminController : Controller
         model.CurrentThumbnailUrl = project.ThumbnailUrl;
         model.ExistingImages = project.Images.OrderBy(i => i.DisplayOrder).ThenBy(i => i.ImageId).ToList();
         model.AvailableCategories = await _db.Categories.OrderBy(c => c.DisplayOrder).ThenBy(c => c.Name).ToListAsync();
+
+        if (!model.AvailableCategories.Any(c => c.CategoryId == model.CategoryId))
+            ModelState.AddModelError(nameof(model.CategoryId), "Selected category does not exist.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.LiveUrl))
+            ModelState.AddModelError(nameof(model.LiveUrl), "Live URL must start with http:// or https://.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.RepoUrl))
+            ModelState.AddModelError(nameof(model.RepoUrl), "Repository URL must start with http:// or https://.");
 
         if (model.ThumbnailFile != null && model.ThumbnailFile.Length > 0 &&
             !_storage.IsValidImage(model.ThumbnailFile, out var imgErr))
@@ -364,6 +385,15 @@ public class AdminController : Controller
         if (!ModelState.IsValid)
         {
             TempData["Error"] = "Please provide a valid category name.";
+            return RedirectToAction(nameof(Categories));
+        }
+
+        var normalizedName = model.Name.Trim().ToLowerInvariant();
+        var duplicateName = await _db.Categories.AnyAsync(c =>
+            c.Name.ToLower() == normalizedName && c.CategoryId != model.CategoryId);
+        if (duplicateName)
+        {
+            TempData["Error"] = $"Category \"{model.Name.Trim()}\" already exists.";
             return RedirectToAction(nameof(Categories));
         }
 
@@ -507,10 +537,20 @@ public class AdminController : Controller
 
     [HttpPost("/Admin/Profile")]
     [ValidateAntiForgeryToken]
+    [RequestSizeLimit(10_000_000)]
     public async Task<IActionResult> Profile(ProfileFormViewModel model)
     {
         var profile = await _db.SiteProfiles.OrderBy(p => p.ProfileId).FirstOrDefaultAsync();
         model.CurrentProfileImageUrl = profile?.ProfileImageUrl;
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.ResumeUrl))
+            ModelState.AddModelError(nameof(model.ResumeUrl), "Resume URL must be a valid http(s) URL or #anchor.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.GitHubUrl))
+            ModelState.AddModelError(nameof(model.GitHubUrl), "GitHub URL must start with http:// or https://.");
+
+        if (!UrlSafetyHelper.IsValidSafeUrlOrEmpty(model.LinkedInUrl))
+            ModelState.AddModelError(nameof(model.LinkedInUrl), "LinkedIn URL must start with http:// or https://.");
 
         if (model.ProfileImageFile != null && model.ProfileImageFile.Length > 0 &&
             !_storage.IsValidImage(model.ProfileImageFile, out var imgErr))
@@ -636,13 +676,7 @@ public class AdminController : Controller
         user.PasswordHash = _hasher.HashPassword(user, model.NewPassword);
         await _db.SaveChangesAsync();
 
-        var claims = new List<Claim>
-        {
-            new(ClaimTypes.NameIdentifier, user.AdminUserId.ToString()),
-            new(ClaimTypes.Name, user.FullName),
-            new(ClaimTypes.Email, user.Email),
-            new(ClaimTypes.Role, user.Role)
-        };
+        var claims = AccountController.BuildAdminClaims(user);
         var identity = new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme);
         await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme, new ClaimsPrincipal(identity));
 
@@ -664,7 +698,14 @@ public class AdminController : Controller
     private void ValidateGalleryFiles(List<IFormFile>? files)
     {
         if (files == null) return;
-        foreach (var file in files.Where(f => f.Length > 0))
+        var nonEmpty = files.Where(f => f.Length > 0).ToList();
+        if (nonEmpty.Count > 10)
+        {
+            ModelState.AddModelError(nameof(ProjectFormViewModel.GalleryFiles), "You can upload at most 10 gallery images at once.");
+            return;
+        }
+
+        foreach (var file in nonEmpty)
         {
             if (!_storage.IsValidImage(file, out var err))
             {
