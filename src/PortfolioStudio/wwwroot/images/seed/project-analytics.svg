@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 600" width="960" height="600">
+  <defs>
+    <linearGradient id="g4" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="100%" stop-color="#1e293b"/>
+    </linearGradient>
+  </defs>
+  <rect width="960" height="600" fill="url(#g4)"/>
+  <rect x="66" y="60" width="828" height="480" rx="22" fill="#111827" stroke="#334155" stroke-width="2"/>
+  <rect x="104" y="102" width="752" height="62" rx="14" fill="#1e293b"/>
+  <circle cx="144" cy="133" r="14" fill="#38bdf8"/>
+  <text x="172" y="139" font-family="Segoe UI, Arial, sans-serif" font-size="18" font-weight="700" fill="#f8fafc">ClarityMed Patient Intake Portal</text>
+  <rect x="104" y="196" width="224" height="304" rx="16" fill="#0f172a" stroke="#334155"/>
+  <rect x="128" y="226" width="176" height="16" rx="8" fill="#38bdf8"/>
+  <rect x="128" y="262" width="144" height="12" rx="6" fill="#334155"/>
+  <rect x="128" y="294" width="160" height="12" rx="6" fill="#334155"/>
+  <rect x="128" y="344" width="176" height="44" rx="10" fill="#10b981" opacity="0.2" stroke="#10b981"/>
+  <text x="216" y="371" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="14" font-weight="600" fill="#6ee7b7">WCAG AA Verified</text>
+  <rect x="356" y="196" width="500" height="304" rx="16" fill="#1e293b"/>
+  <rect x="392" y="232" width="428" height="48" rx="10" fill="#0f172a"/>
+  <rect x="392" y="298" width="428" height="48" rx="10" fill="#0f172a"/>
+  <rect x="392" y="364" width="204" height="48" rx="10" fill="#0f172a"/>
+  <rect x="616" y="364" width="204" height="48" rx="10" fill="#38bdf8"/>
+  <text x="718" y="394" text-anchor="middle" font-family="Segoe UI, Arial, sans-serif" font-size="15" font-weight="700" fill="#0f172a">Check In (3.5 min)</text>
+</svg>
