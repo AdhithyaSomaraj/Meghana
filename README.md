@@ -1,6 +1,6 @@
-# Portfolio Studio — Interactive .NET 8 Portfolio & Admin CMS
+# Meghana Chandran — ASP.NET Core Portfolio & Admin CMS
 
-A responsive, modern **ASP.NET Core 8 MVC** portfolio website featuring a dynamic landing page (`About`, `Services`, `Portfolio`, `Contact`), dedicated project case study pages, cookie-based admin authentication, and a full Admin Panel CMS with image uploads.
+A responsive **ASP.NET Core 8 MVC** portfolio website built for **Meghana Chandran** (ASP.NET Full Stack Developer, Thrissur, Kerala), featuring a dynamic landing page (`About`, `Services`, `Portfolio`, `Contact`), dedicated project case study pages (`CrewConnect`, `Careeronix`, `HireSync`, `HomeEase`), cookie-based admin authentication, and an Admin Panel CMS with image uploads.
 
 ## Key Features
 

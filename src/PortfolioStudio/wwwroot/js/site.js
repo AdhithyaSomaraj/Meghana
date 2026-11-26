@@ -1,7 +1,7 @@
 document.addEventListener("DOMContentLoaded", () => {
     // 1. Theme Persistence (Dark / Light)
     const root = document.documentElement;
-    const savedTheme = localStorage.getItem("portfolio-theme") || "dark";
+    const savedTheme = localStorage.getItem("portfolio-theme") || "light";
     root.setAttribute("data-theme", savedTheme);
 
     const themeBtn = document.getElementById("themeToggle");

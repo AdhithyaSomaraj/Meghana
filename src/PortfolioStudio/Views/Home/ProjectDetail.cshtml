@@ -43,8 +43,8 @@
                     @if (!string.IsNullOrWhiteSpace(project.CaseStudyChallenge))
                     {
                         <div class="surface-card p-4 p-md-5 reveal is-visible">
-                            <span class="section-eyebrow">01 / Problem Statement</span>
-                            <h2 class="h4 fw-bold mt-2 mb-3">The Challenge</h2>
+                            <span class="section-eyebrow">Requirement</span>
+                            <h2 class="h4 fw-bold mt-1 mb-3">Problem Statement</h2>
                             <p class="text-muted-custom lh-lg mb-0" style="white-space: pre-line;">@project.CaseStudyChallenge</p>
                         </div>
                     }
@@ -52,8 +52,8 @@
                     @if (!string.IsNullOrWhiteSpace(project.CaseStudySolution))
                     {
                         <div class="surface-card p-4 p-md-5 reveal">
-                            <span class="section-eyebrow">02 / Engineering &amp; Execution</span>
-                            <h2 class="h4 fw-bold mt-2 mb-3">Architecture &amp; Solution</h2>
+                            <span class="section-eyebrow">Approach</span>
+                            <h2 class="h4 fw-bold mt-1 mb-3">Implementation &amp; Architecture</h2>
                             <p class="text-muted-custom lh-lg mb-0" style="white-space: pre-line;">@project.CaseStudySolution</p>
                         </div>
                     }
@@ -61,8 +61,8 @@
                     @if (!string.IsNullOrWhiteSpace(project.CaseStudyOutcome))
                     {
                         <div class="surface-card p-4 p-md-5 reveal">
-                            <span class="section-eyebrow">03 / Business Impact</span>
-                            <h2 class="h4 fw-bold mt-2 mb-3">Measurable Outcome</h2>
+                            <span class="section-eyebrow">Result</span>
+                            <h2 class="h4 fw-bold mt-1 mb-3">Outcome &amp; Impact</h2>
                             <p class="text-muted-custom lh-lg mb-0" style="white-space: pre-line;">@project.CaseStudyOutcome</p>
                         </div>
                     }
@@ -186,7 +186,7 @@
         <div class="modal-content surface-card border-subtle">
             <div class="modal-header border-subtle">
                 <h5 class="modal-title h6 fw-bold" id="lightboxCaption">Screenshot</h5>
-                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <div class="modal-body p-2 text-center">
                 <img id="lightboxImage" src="" alt="Gallery Preview" class="img-fluid rounded-3" />

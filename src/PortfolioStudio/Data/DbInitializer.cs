@@ -14,13 +14,14 @@ public static class DbInitializer
 
         await db.Database.EnsureCreatedAsync();
 
-        if (!await db.AdminUsers.AnyAsync())
+        var admin = await db.AdminUsers.FirstOrDefaultAsync();
+        if (admin == null)
         {
             var adminEmail = config["AdminSeed:Email"] ?? "admin@portfoliostudio.dev";
             var adminPassword = config["AdminSeed:Password"] ?? "Admin@12345!";
-            var adminName = config["AdminSeed:FullName"] ?? "Portfolio Admin";
+            var adminName = config["AdminSeed:FullName"] ?? "Meghana Chandran";
 
-            var admin = new AdminUser
+            admin = new AdminUser
             {
                 FullName = adminName,
                 Email = adminEmail,
@@ -32,200 +33,290 @@ public static class DbInitializer
             db.AdminUsers.Add(admin);
             await db.SaveChangesAsync();
         }
-
-        if (!await db.SiteProfiles.AnyAsync())
+        else if (admin.FullName is "Portfolio Admin" or "Alex Carter")
         {
-            db.SiteProfiles.Add(new SiteProfile
-            {
-                FullName = "Alex Carter",
-                Headline = "Building resilient .NET architectures & expressive digital experiences.",
-                AboutSummary = "Full-stack software architect specializing in ASP.NET Core, SQL Server, cloud-native APIs, and modern interactive web interfaces.",
-                AboutBio = "With over 6 years of experience shipping enterprise web applications and SaaS products, I bridge clean backend engineering with thoughtful UI/UX design. Every project is engineered for speed, accessibility, security, and maintainability—from relational database tuning to crisp interactive animations.\n\nAll sections, services, and case studies on this site are dynamically managed through the built-in Admin Panel without editing a single line of code.",
-                ProfileImageUrl = "/images/seed/avatar.svg",
-                ResumeUrl = "#contact",
-                Email = "alex.carter@portfoliostudio.dev",
-                Phone = "+1 (555) 234-8910",
-                Location = "Bengaluru / Remote",
-                GitHubUrl = "https://github.com",
-                LinkedInUrl = "https://linkedin.com",
-                UpdatedAt = DateTime.UtcNow
-            });
+            admin.FullName = "Meghana Chandran";
+            await db.SaveChangesAsync();
+        }
+
+        var existingProfile = await db.SiteProfiles.OrderBy(p => p.ProfileId).FirstOrDefaultAsync();
+        if (existingProfile == null)
+        {
+            db.SiteProfiles.Add(BuildMeghanaProfile());
+            await db.SaveChangesAsync();
+        }
+        else if (existingProfile.FullName == "Alex Carter")
+        {
+            var updated = BuildMeghanaProfile();
+            existingProfile.FullName = updated.FullName;
+            existingProfile.Headline = updated.Headline;
+            existingProfile.AboutSummary = updated.AboutSummary;
+            existingProfile.AboutBio = updated.AboutBio;
+            existingProfile.ProfileImageUrl = updated.ProfileImageUrl;
+            existingProfile.ResumeUrl = updated.ResumeUrl;
+            existingProfile.Email = updated.Email;
+            existingProfile.Phone = updated.Phone;
+            existingProfile.Location = updated.Location;
+            existingProfile.GitHubUrl = updated.GitHubUrl;
+            existingProfile.LinkedInUrl = updated.LinkedInUrl;
+            existingProfile.UpdatedAt = DateTime.UtcNow;
             await db.SaveChangesAsync();
         }
 
         if (!await db.Services.AnyAsync())
         {
-            db.Services.AddRange(
-                new ServiceItem
-                {
-                    Title = "Full-Stack .NET Engineering",
-                    Description = "Production-ready ASP.NET Core MVC, Razor, and Web API platforms engineered with clean architecture and automated testing.",
-                    IconClass = "bi-layers",
-                    DisplayOrder = 1,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                },
-                new ServiceItem
-                {
-                    Title = "SQL & Database Architecture",
-                    Description = "High-throughput Microsoft SQL Server & PostgreSQL schemas, indexing strategies, Entity Framework Core, and stored procedures.",
-                    IconClass = "bi-database-check",
-                    DisplayOrder = 2,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                },
-                new ServiceItem
-                {
-                    Title = "Interactive UI/UX Design",
-                    Description = "Responsive, mobile-first interfaces featuring purposeful micro-interactions, accessible typography, and fluid CSS animations.",
-                    IconClass = "bi-palette2",
-                    DisplayOrder = 3,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                },
-                new ServiceItem
-                {
-                    Title = "Cloud Deployment & DevOps",
-                    Description = "Containerized Docker pipelines, CI/CD automation, and zero-downtime cloud deployments across Azure, Render, and Linux hosts.",
-                    IconClass = "bi-cloud-arrow-up",
-                    DisplayOrder = 4,
-                    IsActive = true,
-                    CreatedAt = DateTime.UtcNow
-                }
-            );
+            db.Services.AddRange(BuildMeghanaServices());
+            await db.SaveChangesAsync();
+        }
+        else if (await db.Services.AnyAsync(s => s.Title == "Full-Stack .NET Engineering"))
+        {
+            var oldServices = await db.Services.ToListAsync();
+            db.Services.RemoveRange(oldServices);
+            await db.SaveChangesAsync();
+            db.Services.AddRange(BuildMeghanaServices());
             await db.SaveChangesAsync();
         }
 
         if (!await db.Categories.AnyAsync())
         {
-            db.Categories.AddRange(
-                new Category { Name = "Web Applications", Slug = "web-applications", DisplayOrder = 1, CreatedAt = DateTime.UtcNow },
-                new Category { Name = "Cloud & APIs", Slug = "cloud-apis", DisplayOrder = 2, CreatedAt = DateTime.UtcNow },
-                new Category { Name = "UI/UX Case Studies", Slug = "ui-ux-case-studies", DisplayOrder = 3, CreatedAt = DateTime.UtcNow },
-                new Category { Name = "E-Commerce", Slug = "e-commerce", DisplayOrder = 4, CreatedAt = DateTime.UtcNow }
-            );
+            db.Categories.AddRange(BuildMeghanaCategories());
             await db.SaveChangesAsync();
         }
 
         if (!await db.Projects.AnyAsync())
         {
-            var webCat = await db.Categories.FirstAsync(c => c.Slug == "web-applications");
-            var cloudCat = await db.Categories.FirstAsync(c => c.Slug == "cloud-apis");
-            var uxCat = await db.Categories.FirstAsync(c => c.Slug == "ui-ux-case-studies");
-            var ecomCat = await db.Categories.FirstAsync(c => c.Slug == "e-commerce");
-            var admin = await db.AdminUsers.FirstOrDefaultAsync();
-
-            var projects = new List<Project>
+            await SeedMeghanaProjectsAsync(db, admin);
+        }
+        else if (await db.Projects.AnyAsync(p => p.Slug == "finpulse-treasury-suite"))
+        {
+            // One-time replacement of initial placeholder seed projects with Meghana's resume projects
+            var oldSeedSlugs = new[]
             {
-                new()
-                {
-                    CategoryId = webCat.CategoryId,
-                    Title = "FinPulse Treasury & Cashflow Suite",
-                    Slug = "finpulse-treasury-suite",
-                    ShortDescription = "Real-time multi-currency liquidity dashboard processing 120K+ daily ledger entries on ASP.NET Core and SQL Server.",
-                    ThumbnailUrl = "/images/seed/project-fintech.svg",
-                    ClientName = "FinPulse Global Ltd.",
-                    ProjectDate = new DateOnly(2026, 2, 15),
-                    TechStack = "ASP.NET Core 8, MS SQL Server, EF Core, Chart.js, SignalR",
-                    LiveUrl = "https://example.com/finpulse",
-                    RepoUrl = "https://github.com",
-                    CaseStudyChallenge = "FinPulse's finance controllers struggled with fragmented Excel exports and 4-hour batch reconciliation delays across 14 regional bank feeds, leading to inaccurate end-of-day cash forecasting.",
-                    CaseStudySolution = "Designed a normalized MS SQL Server ledger schema with covering indexes and stored-procedure aggregation pipelines, paired with an ASP.NET Core dashboard streaming real-time reconciliation status and interactive cashflow visualizations.",
-                    CaseStudyOutcome = "Cut daily reconciliation latency from 4 hours to under 18 seconds, eliminated manual spreadsheet errors, and improved liquidity forecast accuracy by 34% across 40+ enterprise finance teams.",
-                    IsPublished = true,
-                    IsFeatured = true,
-                    DisplayOrder = 1,
-                    CreatedBy = admin?.AdminUserId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-20),
-                    UpdatedAt = DateTime.UtcNow.AddDays(-2),
-                    Images = new List<ProjectImage>
-                    {
-                        new() { ImageUrl = "/images/seed/project-fintech.svg", Caption = "Executive Liquidity Overview", DisplayOrder = 1 },
-                        new() { ImageUrl = "/images/seed/project-analytics.svg", Caption = "Automated Variance & Cashflow Drilldown", DisplayOrder = 2 }
-                    }
-                },
-                new()
-                {
-                    CategoryId = ecomCat.CategoryId,
-                    Title = "Veloce Headless Commerce Engine",
-                    Slug = "veloce-headless-commerce",
-                    ShortDescription = "High-conversion omnichannel storefront with sub-100ms catalog search, dynamic inventory locks, and unified checkout.",
-                    ThumbnailUrl = "/images/seed/project-commerce.svg",
-                    ClientName = "Veloce Retail Group",
-                    ProjectDate = new DateOnly(2025, 11, 10),
-                    TechStack = ".NET 8 Web API, SQL Server, Redis, Tailwind CSS, Stripe",
-                    LiveUrl = "https://example.com/veloce",
-                    RepoUrl = "https://github.com",
-                    CaseStudyChallenge = "Flash sales routinely crashed Veloce's legacy monolithic storefront, overselling limited-edition stock and creating a 68% mobile cart abandonment rate.",
-                    CaseStudySolution = "Architected an optimistic inventory reservation layer backed by SQL Server row-versioning and Redis caching, alongside an animated mobile-first storefront with one-tap checkout.",
-                    CaseStudyOutcome = "Sustained 8,500 concurrent checkout sessions with zero oversells during Black Friday and increased mobile conversion rate by 41%.",
-                    IsPublished = true,
-                    IsFeatured = true,
-                    DisplayOrder = 2,
-                    CreatedBy = admin?.AdminUserId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-35),
-                    UpdatedAt = DateTime.UtcNow.AddDays(-5),
-                    Images = new List<ProjectImage>
-                    {
-                        new() { ImageUrl = "/images/seed/project-commerce.svg", Caption = "Responsive Product Showcase & Cart Drawer", DisplayOrder = 1 }
-                    }
-                },
-                new()
-                {
-                    CategoryId = cloudCat.CategoryId,
-                    Title = "Aether Telemetry & API Gateway",
-                    Slug = "aether-telemetry-gateway",
-                    ShortDescription = "Distributed microservice observability hub aggregating structured traces, SLA alerts, and tenant rate-limits.",
-                    ThumbnailUrl = "/images/seed/project-cloud.svg",
-                    ClientName = "Aether Cloud Systems",
-                    ProjectDate = new DateOnly(2025, 8, 22),
-                    TechStack = "ASP.NET Core, Docker, OpenTelemetry, PostgreSQL, Azure",
-                    LiveUrl = "https://example.com/aether",
-                    RepoUrl = "https://github.com",
-                    CaseStudyChallenge = "Engineering teams lacked unified visibility into latency spikes across 22 microservices, causing mean-time-to-resolution (MTTR) to exceed 90 minutes.",
-                    CaseStudySolution = "Implemented an OpenTelemetry ingestion pipeline with automated anomaly thresholds, tenant-level API throttling, and an interactive trace waterfall inspector.",
-                    CaseStudyOutcome = "Reduced incident MTTR by 62% and handled 15M+ daily telemetry events within a lean containerized budget.",
-                    IsPublished = true,
-                    IsFeatured = false,
-                    DisplayOrder = 3,
-                    CreatedBy = admin?.AdminUserId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-50),
-                    UpdatedAt = DateTime.UtcNow.AddDays(-10),
-                    Images = new List<ProjectImage>
-                    {
-                        new() { ImageUrl = "/images/seed/project-cloud.svg", Caption = "Service Topology & SLA Heatmaps", DisplayOrder = 1 }
-                    }
-                },
-                new()
-                {
-                    CategoryId = uxCat.CategoryId,
-                    Title = "ClarityMed Clinical Intake Portal",
-                    Slug = "claritymed-clinical-portal",
-                    ShortDescription = "WCAG AA-compliant patient scheduling & digital intake experience designed for rapid triage across tablets and kiosks.",
-                    ThumbnailUrl = "/images/seed/project-analytics.svg",
-                    ClientName = "ClarityMed Health Network",
-                    ProjectDate = new DateOnly(2025, 5, 4),
-                    TechStack = "ASP.NET Core Razor, Bootstrap 5, SQL Server, TypeScript",
-                    LiveUrl = "https://example.com/claritymed",
-                    RepoUrl = "https://github.com",
-                    CaseStudyChallenge = "Patients spent an average of 14 minutes filling out paper forms in clinic lobbies, leading to data re-entry errors and appointment bottlenecks.",
-                    CaseStudySolution = "Conducted usability shadowing with 18 clinic nurses and designed a progressive step-by-step mobile intake wizard with auto-save and instant EHR sync.",
-                    CaseStudyOutcome = "Cut lobby check-in time from 14 minutes to 3.5 minutes and achieved a 96% patient satisfaction score across 12 clinics.",
-                    IsPublished = true,
-                    IsFeatured = false,
-                    DisplayOrder = 4,
-                    CreatedBy = admin?.AdminUserId,
-                    CreatedAt = DateTime.UtcNow.AddDays(-65),
-                    UpdatedAt = DateTime.UtcNow.AddDays(-15),
-                    Images = new List<ProjectImage>
-                    {
-                        new() { ImageUrl = "/images/seed/project-analytics.svg", Caption = "Step-by-Step Responsive Intake Flow", DisplayOrder = 1 }
-                    }
-                }
+                "finpulse-treasury-suite",
+                "veloce-headless-commerce",
+                "aether-telemetry-gateway",
+                "claritymed-clinical-portal"
             };
+            var oldProjects = await db.Projects
+                .Include(p => p.Images)
+                .Where(p => oldSeedSlugs.Contains(p.Slug))
+                .ToListAsync();
 
-            db.Projects.AddRange(projects);
+            db.Projects.RemoveRange(oldProjects);
+            await db.SaveChangesAsync();
+
+            var oldCats = await db.Categories.Where(c => c.Projects.Count == 0).ToListAsync();
+            if (oldCats.Any())
+            {
+                db.Categories.RemoveRange(oldCats);
+                await db.SaveChangesAsync();
+            }
+
+            foreach (var cat in BuildMeghanaCategories())
+            {
+                if (!await db.Categories.AnyAsync(c => c.Slug == cat.Slug))
+                    db.Categories.Add(cat);
+            }
+            await db.SaveChangesAsync();
+
+            await SeedMeghanaProjectsAsync(db, admin);
+        }
+
+        if (!await db.ContactMessages.AnyAsync())
+        {
+            db.ContactMessages.Add(new ContactMessage
+            {
+                SenderName = "Nandini Nair",
+                SenderEmail = "nandini.nair@example.in",
+                Subject = "Inquiry regarding ASP.NET Core MVC Role",
+                MessageBody = "Hi Meghana, I reviewed your CrewConnect and Careeronix projects and would like to discuss an ASP.NET Full Stack opportunity in Kochi.",
+                IsRead = false,
+                SubmittedAt = DateTime.UtcNow.AddHours(-3)
+            });
             await db.SaveChangesAsync();
         }
+    }
+
+    private static SiteProfile BuildMeghanaProfile() => new()
+    {
+        FullName = "Meghana Chandran",
+        Headline = "ASP.NET Full Stack Developer building CRUD-driven web apps with C#, MVC & SQL Server.",
+        AboutSummary = "MCA graduate from Thrissur, Kerala with hands-on training and project experience across ASP.NET Core MVC, ASP.NET Web Forms, SQL Server, Entity Framework, ADO.NET, JavaScript, and Bootstrap.",
+        AboutBio = "I am an ASP.NET Full Stack Developer based in Thrissur, Kerala, holding an MCA from Rajiv Gandhi Institute of Technology, Kottayam and a BCA from Don Bosco College, Mannuthy.\n\nThrough training at ClaySys Technologies, Triocodes Technologies, and Luminar Technolab (Kochi), I have built end-to-end applications covering authentication, role-based access control, stored-procedure-driven SQL Server databases, and responsive front-end delivery using Razor Views, Bootstrap, JavaScript, and Angular.\n\nThis portfolio website itself is built with ASP.NET Core MVC, Entity Framework Core, and SQL—complete with an Admin Panel where every case study, service, category, and profile detail can be updated dynamically.",
+        ProfileImageUrl = "/images/seed/avatar.svg",
+        ResumeUrl = "#contact",
+        Email = "meghanachandran.98@gmail.com",
+        Phone = "+91 99471 35682",
+        Location = "Thrissur, Kerala, India",
+        GitHubUrl = "https://github.com/AdhithyaSomaraj/Meghana",
+        LinkedInUrl = "https://www.linkedin.com/in/meghana-chandran-18a38b20a",
+        UpdatedAt = DateTime.UtcNow
+    };
+
+    private static List<ServiceItem> BuildMeghanaServices() =>
+    [
+        new()
+        {
+            Title = "ASP.NET Core MVC & Web Forms",
+            Description = "End-to-end C# web applications built with Razor Views, Entity Framework, ADO.NET, LINQ, OOP, and SOLID principles.",
+            IconClass = "bi-layers",
+            DisplayOrder = 1,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        },
+        new()
+        {
+            Title = "SQL Server & Stored Procedures",
+            Description = "Relational database design in SSMS, stored-procedure-driven CRUD workflows, dashboard statistics, and query optimization.",
+            IconClass = "bi-database-check",
+            DisplayOrder = 2,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        },
+        new()
+        {
+            Title = "Responsive UI & Front-End",
+            Description = "Mobile-first interfaces crafted with HTML5, CSS3, Bootstrap, JavaScript, AJAX, and Angular components.",
+            IconClass = "bi-window-sidebar",
+            DisplayOrder = 3,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        },
+        new()
+        {
+            Title = "Authentication & Role-Based Access",
+            Description = "Secure sign-in flows with Cookie/JWT authentication, role-based permissions, OTP password reset, and admin dashboards.",
+            IconClass = "bi-shield-check",
+            DisplayOrder = 4,
+            IsActive = true,
+            CreatedAt = DateTime.UtcNow
+        }
+    ];
+
+    private static List<Category> BuildMeghanaCategories() =>
+    [
+        new() { Name = "ASP.NET Core MVC", Slug = "aspnet-core-mvc", DisplayOrder = 1, CreatedAt = DateTime.UtcNow },
+        new() { Name = "Job & HR Portals", Slug = "job-hr-portals", DisplayOrder = 2, CreatedAt = DateTime.UtcNow },
+        new() { Name = "ASP.NET Web Forms", Slug = "aspnet-web-forms", DisplayOrder = 3, CreatedAt = DateTime.UtcNow },
+        new() { Name = "E-Commerce", Slug = "e-commerce", DisplayOrder = 4, CreatedAt = DateTime.UtcNow }
+    ];
+
+    private static async Task SeedMeghanaProjectsAsync(PortfolioDbContext db, AdminUser? admin)
+    {
+        var mvcCat = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "aspnet-core-mvc")
+            ?? await db.Categories.FirstAsync();
+        var portalCat = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "job-hr-portals")
+            ?? mvcCat;
+        var webFormsCat = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "aspnet-web-forms")
+            ?? mvcCat;
+        var ecomCat = await db.Categories.FirstOrDefaultAsync(c => c.Slug == "e-commerce")
+            ?? mvcCat;
+
+        var projects = new List<Project>
+        {
+            new()
+            {
+                CategoryId = mvcCat.CategoryId,
+                Title = "CrewConnect — Employee HR Portal",
+                Slug = "crewconnect-employee-hr-portal",
+                ShortDescription = "Role-based employee management portal with JWT authentication, dashboard statistics, and stored-procedure driven SQL Server workflows.",
+                ThumbnailUrl = "/images/seed/project-crewconnect.svg",
+                ClientName = "ClaySys Technologies Training Project",
+                ProjectDate = new DateOnly(2026, 2, 10),
+                TechStack = "ASP.NET Core MVC, C#, SQL Server, ADO.NET, JWT, Bootstrap",
+                RepoUrl = "https://github.com/AdhithyaSomaraj/Meghana",
+                CaseStudyChallenge = "HR teams needed a centralized portal to manage employee profiles, track department counts, and restrict sensitive operations by user role without relying on manual spreadsheets.",
+                CaseStudySolution = "Built a role-based ASP.NET Core MVC application using Razor Views, Bootstrap, and JavaScript on the front end paired with C#, ADO.NET, and SQL Server stored procedures on the back end. Implemented JWT-based authentication, structured exception handling, and async/await request handlers following OOP and SOLID principles.",
+                CaseStudyOutcome = "Delivered clean CRUD operations, live HR dashboard statistics, and reliable role-based access control separating admin and employee views.",
+                IsPublished = true,
+                IsFeatured = true,
+                DisplayOrder = 1,
+                CreatedBy = admin?.AdminUserId,
+                CreatedAt = DateTime.UtcNow.AddDays(-18),
+                UpdatedAt = DateTime.UtcNow.AddDays(-2),
+                Images = new List<ProjectImage>
+                {
+                    new() { ImageUrl = "/images/seed/project-crewconnect.svg", Caption = "CrewConnect Employee Directory & HR Statistics", DisplayOrder = 1 }
+                }
+            },
+            new()
+            {
+                CategoryId = portalCat.CategoryId,
+                Title = "Careeronix — Full-Stack Job Portal",
+                Slug = "careeronix-job-portal",
+                ShortDescription = "Dual-role recruitment portal connecting employers and job seekers with OTP-based password recovery and real-time application tracking.",
+                ThumbnailUrl = "/images/seed/project-careeronix.svg",
+                ClientName = "Triocodes Technologies, Kerala",
+                ProjectDate = new DateOnly(2025, 5, 15),
+                TechStack = "ASP.NET Web Forms, C#, SQL Server, SSMS, Bootstrap, JavaScript",
+                RepoUrl = "https://github.com/AdhithyaSomaraj/Meghana",
+                CaseStudyChallenge = "Job seekers often lacked visibility into where their applications stood after submitting resumes, while employers needed a straightforward way to post openings and review candidates.",
+                CaseStudySolution = "Developed a full-stack job portal in Visual Studio using ASP.NET Web Forms, C#, Bootstrap, and JavaScript backed by an optimized SQL Server database in SSMS. Implemented separate role-based workflows for employers and job seekers, OTP-verified password resets, and real-time application status tracking.",
+                CaseStudyOutcome = "Enabled employers to manage job listings efficiently and gave candidates transparent status updates from application submission through shortlisting.",
+                IsPublished = true,
+                IsFeatured = true,
+                DisplayOrder = 2,
+                CreatedBy = admin?.AdminUserId,
+                CreatedAt = DateTime.UtcNow.AddDays(-32),
+                UpdatedAt = DateTime.UtcNow.AddDays(-5),
+                Images = new List<ProjectImage>
+                {
+                    new() { ImageUrl = "/images/seed/project-careeronix.svg", Caption = "Careeronix Job Listings & OTP Recovery Flow", DisplayOrder = 1 }
+                }
+            },
+            new()
+            {
+                CategoryId = portalCat.CategoryId,
+                Title = "HireSync — Job Application Management System",
+                Slug = "hiresync-application-management",
+                ShortDescription = "Online recruitment management platform built with ASP.NET MVC and SQL Server stored procedures for reviewing applicants and updating statuses.",
+                ThumbnailUrl = "/images/seed/project-hiresync.svg",
+                ClientName = "Recruitment Workflow Project",
+                ProjectDate = new DateOnly(2024, 9, 20),
+                TechStack = "ASP.NET MVC, C#, SQL Server, Stored Procedures, HTML, CSS, JavaScript",
+                RepoUrl = "https://github.com/AdhithyaSomaraj/Meghana",
+                CaseStudyChallenge = "Recruiters reviewing high volumes of applications needed structured interfaces to filter candidates, view applicant records, and update hiring stages without slow database queries.",
+                CaseStudySolution = "Engineered an ASP.NET MVC platform utilizing SQL Server stored procedures for efficient applicant retrieval and status transitions. Designed clean recruiter views in HTML, CSS, and JavaScript to view applicant details and update statuses across hiring stages.",
+                CaseStudyOutcome = "Streamlined applicant data management with fast stored-procedure queries and a clear hiring status workflow.",
+                IsPublished = true,
+                IsFeatured = false,
+                DisplayOrder = 3,
+                CreatedBy = admin?.AdminUserId,
+                CreatedAt = DateTime.UtcNow.AddDays(-48),
+                UpdatedAt = DateTime.UtcNow.AddDays(-8),
+                Images = new List<ProjectImage>
+                {
+                    new() { ImageUrl = "/images/seed/project-hiresync.svg", Caption = "HireSync Applicant Pipeline & Status Board", DisplayOrder = 1 }
+                }
+            },
+            new()
+            {
+                CategoryId = ecomCat.CategoryId,
+                Title = "HomeEase — Home Appliances E-Commerce",
+                Slug = "homeease-ecommerce-platform",
+                ShortDescription = "Home appliances e-commerce storefront enabling category browsing, product specification views, and streamlined order purchases.",
+                ThumbnailUrl = "/images/seed/project-homeease.svg",
+                ClientName = "E-Commerce Academic & Training Build",
+                ProjectDate = new DateOnly(2024, 6, 12),
+                TechStack = "ASP.NET Web Forms, C#, ADO.NET, SQL Server, Bootstrap, JavaScript",
+                RepoUrl = "https://github.com/AdhithyaSomaraj/Meghana",
+                CaseStudyChallenge = "Shoppers browsing home appliances needed an intuitive storefront organized by appliance categories, clear pricing/product specifications, and a straightforward purchase flow.",
+                CaseStudySolution = "Created an e-commerce platform using HTML, CSS, JavaScript, Bootstrap, and ASP.NET Web Forms connected to SQL Server via ADO.NET. Implemented dynamic category browsing, detailed product pages, and purchase handling.",
+                CaseStudyOutcome = "Provided a clean, responsive catalog and purchase workflow for cooling, laundry, and kitchen home appliances.",
+                IsPublished = true,
+                IsFeatured = false,
+                DisplayOrder = 4,
+                CreatedBy = admin?.AdminUserId,
+                CreatedAt = DateTime.UtcNow.AddDays(-64),
+                UpdatedAt = DateTime.UtcNow.AddDays(-12),
+                Images = new List<ProjectImage>
+                {
+                    new() { ImageUrl = "/images/seed/project-homeease.svg", Caption = "HomeEase Category Catalog & Product Cards", DisplayOrder = 1 }
+                }
+            }
+        };
+
+        db.Projects.AddRange(projects);
+        await db.SaveChangesAsync();
     }
 }

@@ -1,5 +1,5 @@
 -- ============================================================
--- Portfolio Studio - Microsoft SQL Server Schema & Stored Procedures
+-- Portfolio Website (Meghana Chandran) - MS SQL Server Schema & Stored Procedures
 -- Compatible with SQL Server 2016+ & Azure SQL Database
 -- ============================================================
 

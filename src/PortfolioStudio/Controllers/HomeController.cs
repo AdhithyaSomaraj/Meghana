@@ -112,7 +112,7 @@ public class HomeController : Controller
     private async Task<HomeViewModel> BuildHomeViewModelAsync(string? categorySlug)
     {
         var profile = await _db.SiteProfiles.OrderBy(p => p.ProfileId).FirstOrDefaultAsync()
-            ?? new SiteProfile { FullName = "Portfolio Studio", Headline = "Digital Architect", Email = "hello@example.com" };
+            ?? new SiteProfile { FullName = "Meghana Chandran", Headline = "ASP.NET Full Stack Developer", Email = "meghanachandran.98@gmail.com" };
 
         var services = await _db.Services
             .Where(s => s.IsActive)

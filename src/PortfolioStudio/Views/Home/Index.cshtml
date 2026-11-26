@@ -1,72 +1,94 @@
 @model HomeViewModel
 @{
-    ViewData["Title"] = Model.Profile.FullName;
+    ViewData["Title"] = "ASP.NET Full Stack Developer";
     var activeFilter = Model.SelectedCategorySlug ?? "all";
 }
 
 <!-- HERO SECTION -->
 <section id="hero" class="hero-section">
-    <div class="hero-orb hero-orb-1"></div>
-    <div class="hero-orb hero-orb-2"></div>
-    <div class="container position-relative">
+    <div class="container">
         <div class="row align-items-center g-5">
             <div class="col-lg-7 reveal is-visible">
-                <div class="hero-badge mb-4">
-                    <span class="pulse-dot"></span>
-                    <span>Available for Freelance &amp; Enterprise Architecture</span>
+                <div class="hero-badge mb-3">
+                    <i class="bi bi-geo-alt-fill text-accent"></i>
+                    <span>@(Model.Profile.Location ?? "Thrissur, Kerala") &bull; ASP.NET Full Stack Developer</span>
                 </div>
-                <h1 class="hero-title mb-4">
-                    Hi, I'm <span class="text-accent">@Model.Profile.FullName</span>.<br />
-                    @Model.Profile.Headline
+                <h1 class="hero-title mb-3">
+                    Hi, I'm <span class="text-accent">@Model.Profile.FullName</span>.
                 </h1>
-                <p class="lead text-muted-custom mb-4 pe-lg-4">
+                <p class="h5 fw-semibold text-main mb-3 lh-base">
+                    @Model.Profile.Headline
+                </p>
+                <p class="text-muted-custom mb-4 lh-lg pe-lg-4">
                     @Model.Profile.AboutSummary
                 </p>
                 <div class="d-flex flex-wrap gap-3 align-items-center">
-                    <a href="#portfolio" class="btn btn-accent btn-lg px-4 py-3 d-inline-flex align-items-center gap-2">
-                        Explore Case Studies <i class="bi bi-arrow-right"></i>
+                    <a href="#portfolio" class="btn btn-accent px-4 py-2.5 d-inline-flex align-items-center gap-2">
+                        View My Projects <i class="bi bi-arrow-right"></i>
                     </a>
-                    <a href="#contact" class="btn btn-outline-glass btn-lg px-4 py-3">
-                        Start a Conversation
+                    <a href="#contact" class="btn btn-outline-glass px-4 py-2.5">
+                        Contact Me
                     </a>
+                    @if (!string.IsNullOrWhiteSpace(Model.Profile.LinkedInUrl))
+                    {
+                        <a href="@Model.Profile.LinkedInUrl" target="_blank" rel="noopener" class="btn btn-outline-glass px-3 py-2.5" aria-label="LinkedIn">
+                            <i class="bi bi-linkedin"></i>
+                        </a>
+                    }
+                    @if (!string.IsNullOrWhiteSpace(Model.Profile.GitHubUrl))
+                    {
+                        <a href="@Model.Profile.GitHubUrl" target="_blank" rel="noopener" class="btn btn-outline-glass px-3 py-2.5" aria-label="GitHub">
+                            <i class="bi bi-github"></i>
+                        </a>
+                    }
                 </div>
-                <div class="d-flex flex-wrap gap-4 mt-5 pt-2 border-top border-subtle">
-                    <div>
-                        <div class="h3 fw-bold mb-0">@Model.Projects.Count+</div>
-                        <div class="small text-muted-custom">Live Case Studies</div>
+
+                <div class="row g-3 mt-4 pt-3 border-top border-subtle">
+                    <div class="col-4">
+                        <div class="h4 fw-bold mb-0">@Model.Projects.Count+</div>
+                        <div class="small text-muted-custom">Web Applications</div>
                     </div>
-                    <div>
-                        <div class="h3 fw-bold mb-0">@Model.Services.Count</div>
-                        <div class="small text-muted-custom">Core Capabilities</div>
+                    <div class="col-4">
+                        <div class="h4 fw-bold mb-0">MCA</div>
+                        <div class="small text-muted-custom">RIT Kottayam</div>
                     </div>
-                    <div>
-                        <div class="h3 fw-bold mb-0">100%</div>
-                        <div class="small text-muted-custom">CMS-Driven Content</div>
+                    <div class="col-4">
+                        <div class="h4 fw-bold mb-0">.NET &amp; SQL</div>
+                        <div class="small text-muted-custom">Full Stack Focus</div>
                     </div>
                 </div>
             </div>
 
             <div class="col-lg-5 reveal is-visible">
-                <div class="surface-card p-3 p-sm-4 position-relative">
-                    <div class="d-flex align-items-center justify-content-between mb-3">
-                        <div class="d-flex gap-2">
-                            <span class="rounded-circle bg-danger d-inline-block" style="width:10px;height:10px;"></span>
-                            <span class="rounded-circle bg-warning d-inline-block" style="width:10px;height:10px;"></span>
-                            <span class="rounded-circle bg-success d-inline-block" style="width:10px;height:10px;"></span>
-                        </div>
-                        <span class="font-mono small text-muted-custom">studio.config.cs</span>
-                    </div>
-                    <div class="text-center mb-3">
+                <div class="surface-card p-4">
+                    <div class="d-flex align-items-center gap-3 mb-4">
                         <img src="@(string.IsNullOrWhiteSpace(Model.Profile.ProfileImageUrl) ? "/images/seed/avatar.svg" : Model.Profile.ProfileImageUrl)"
                              alt="@Model.Profile.FullName"
-                             class="rounded-4 img-fluid shadow"
-                             style="max-height:240px;object-fit:cover;" />
+                             class="rounded-4 border border-subtle"
+                             style="width:88px;height:88px;object-fit:cover;" />
+                        <div>
+                            <h2 class="h5 fw-bold mb-1">@Model.Profile.FullName</h2>
+                            <div class="small text-accent fw-semibold">ASP.NET Full Stack Developer</div>
+                            <div class="small text-muted-custom mt-1">
+                                <i class="bi bi-mortarboard me-1"></i>MCA &bull; BCA (Thrissur, Kerala)
+                            </div>
+                        </div>
                     </div>
-                    <div class="p-3 rounded-3 font-mono small" style="background: var(--bg-elevated);">
-                        <div class="text-muted-custom">// Live DB Sync</div>
-                        <div><span class="text-accent">stack</span>: <span class="text-success">"ASP.NET Core + SQL"</span></div>
-                        <div><span class="text-accent">projects</span>: <span class="text-warning">@Model.Projects.Count published</span></div>
-                        <div><span class="text-accent">location</span>: "@(Model.Profile.Location ?? "Remote")"</div>
+
+                    <div class="mb-3">
+                        <div class="small fw-semibold text-muted-custom text-uppercase mb-2" style="letter-spacing:0.06em;">Core Technical Stack</div>
+                        <div class="d-flex flex-wrap gap-2">
+                            @foreach (var skill in new[] { "C#", "ASP.NET Core MVC", "ASP.NET Web Forms", "Razor Views", "SQL Server", "Stored Procedures", "Entity Framework", "ADO.NET", "LINQ", "Bootstrap", "JavaScript", "Angular", "JWT Auth", "Git & GitHub" })
+                            {
+                                <span class="tech-pill">@skill</span>
+                            }
+                        </div>
+                    </div>
+
+                    <div class="p-3 rounded-3 mt-3 small" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
+                        <div class="fw-semibold mb-1"><i class="bi bi-briefcase me-1 text-accent"></i> Recent Experience</div>
+                        <div class="text-muted-custom">Software Engineer Trainee &bull; ClaySys Technologies (2026)</div>
+                        <div class="text-muted-custom">ASP.NET Developer Trainee &bull; Triocodes Technologies (2025)</div>
                     </div>
                 </div>
             </div>
@@ -78,12 +100,16 @@
 <section id="about" class="section-pad">
     <div class="container">
         <div class="surface-card p-4 p-lg-5 reveal">
-            <div class="row g-4 align-items-center">
-                <div class="col-lg-5">
-                    <span class="section-eyebrow">01 / About Me</span>
-                    <h2 class="h1 fw-bold mt-2 mb-3">Engineering Meets Craftsmanship</h2>
-                    <p class="text-muted-custom mb-4">@Model.Profile.AboutSummary</p>
-                    <div class="d-flex flex-column gap-2 small">
+            <div class="row g-5">
+                <div class="col-lg-6">
+                    <span class="section-eyebrow">About Me</span>
+                    <h2 class="h2 fw-bold mt-2 mb-3">Background &amp; Education</h2>
+                    @foreach (var paragraph in (Model.Profile.AboutBio ?? string.Empty).Split("\n", StringSplitOptions.RemoveEmptyEntries))
+                    {
+                        <p class="text-muted-custom mb-3 lh-lg">@paragraph.Trim()</p>
+                    }
+
+                    <div class="d-flex flex-column gap-2 small mt-4 pt-3 border-top border-subtle">
                         @if (!string.IsNullOrWhiteSpace(Model.Profile.Location))
                         {
                             <div class="d-flex align-items-center gap-2 text-muted-custom">
@@ -103,35 +129,52 @@
                             </div>
                         }
                     </div>
-                    <div class="d-flex flex-wrap gap-2 mt-4">
-                        @if (!string.IsNullOrWhiteSpace(Model.Profile.GitHubUrl))
-                        {
-                            <a href="@Model.Profile.GitHubUrl" target="_blank" rel="noopener" class="btn btn-outline-glass btn-sm px-3">
-                                <i class="bi bi-github me-1"></i> GitHub
-                            </a>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(Model.Profile.LinkedInUrl))
-                        {
-                            <a href="@Model.Profile.LinkedInUrl" target="_blank" rel="noopener" class="btn btn-outline-glass btn-sm px-3">
-                                <i class="bi bi-linkedin me-1"></i> LinkedIn
-                            </a>
-                        }
-                        @if (!string.IsNullOrWhiteSpace(Model.Profile.ResumeUrl))
-                        {
-                            <a href="@Model.Profile.ResumeUrl" class="btn btn-accent btn-sm px-3">
-                                <i class="bi bi-file-earmark-text me-1"></i> Resume / Contact
-                            </a>
-                        }
-                    </div>
                 </div>
 
-                <div class="col-lg-7">
-                    <div class="p-4 rounded-4 h-100" style="background: var(--bg-elevated); border: 1px solid var(--border-subtle);">
-                        <h3 class="h5 fw-bold mb-3">Background &amp; Philosophy</h3>
-                        @foreach (var paragraph in (Model.Profile.AboutBio ?? string.Empty).Split("\n", StringSplitOptions.RemoveEmptyEntries))
-                        {
-                            <p class="text-muted-custom mb-3 lh-lg">@paragraph.Trim()</p>
-                        }
+                <div class="col-lg-6">
+                    <div class="mb-4">
+                        <h3 class="h5 fw-bold mb-3"><i class="bi bi-briefcase text-accent me-2"></i>Experience &amp; Training</h3>
+                        <div class="d-flex flex-column gap-3">
+                            <div class="timeline-item">
+                                <div class="d-flex justify-content-between flex-wrap gap-1">
+                                    <strong class="small">Software Engineer Trainee — ClaySys Technologies</strong>
+                                    <span class="font-mono small text-muted-custom">01/2026 – 02/2026</span>
+                                </div>
+                                <div class="small text-muted-custom">Built role-based ASP.NET Core MVC applications with Entity Framework, LINQ, SQL Server, and structured exception handling.</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="d-flex justify-content-between flex-wrap gap-1">
+                                    <strong class="small">ASP.NET Developer Trainee — Triocodes Technologies</strong>
+                                    <span class="font-mono small text-muted-custom">01/2025 – 05/2025</span>
+                                </div>
+                                <div class="small text-muted-custom">Trained in ASP.NET Web Forms, SQL Server, and C#; developed the Careeronix job portal using Visual Studio &amp; SSMS.</div>
+                            </div>
+                            <div class="timeline-item">
+                                <div class="d-flex justify-content-between flex-wrap gap-1">
+                                    <strong class="small">ASP.NET Full Stack Intern — Luminar Technolab, Kochi</strong>
+                                    <span class="font-mono small text-muted-custom">04/2024 – 09/2024</span>
+                                </div>
+                                <div class="small text-muted-custom">Developed C# ASP.NET MVC web apps, responsive Bootstrap/JS UIs, Angular front-end components, and Git workflows.</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="pt-3 border-top border-subtle">
+                        <h3 class="h5 fw-bold mb-3"><i class="bi bi-mortarboard text-accent me-2"></i>Education</h3>
+                        <div class="d-flex flex-column gap-2 small">
+                            <div class="d-flex justify-content-between">
+                                <span><strong>Master of Computer Applications (MCA)</strong> — RIT, Kottayam</span>
+                                <span class="font-mono text-muted-custom">2021–2023</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><strong>Bachelor of Computer Applications (BCA)</strong> — Don Bosco College, Mannuthy, Thrissur</span>
+                                <span class="font-mono text-muted-custom">2018–2021</span>
+                            </div>
+                            <div class="d-flex justify-content-between">
+                                <span><strong>Diploma in Computer Applications</strong> — KELTRON, Thrissur</span>
+                                <span class="font-mono text-muted-custom">2016</span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -142,13 +185,13 @@
 <!-- SERVICES SECTION -->
 <section id="services" class="section-pad">
     <div class="container">
-        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-5 gap-3 reveal">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-end mb-4 gap-3 reveal">
             <div>
-                <span class="section-eyebrow">02 / Services</span>
-                <h2 class="h1 fw-bold mt-2 mb-0">Capabilities &amp; Solutions</h2>
+                <span class="section-eyebrow">Services</span>
+                <h2 class="h2 fw-bold mt-1 mb-0">What I Build</h2>
             </div>
             <p class="text-muted-custom mb-0" style="max-width: 440px;">
-                Tailored engineering and design services built to turn complex product ideas into reliable live systems.
+                Practical full-stack development across C#, ASP.NET Core MVC, SQL Server, and responsive front-end interfaces.
             </p>
         </div>
 
@@ -157,10 +200,10 @@
             {
                 <div class="col-md-6 col-lg-3 reveal">
                     <div class="surface-card surface-card-hover p-4 h-100 d-flex flex-column">
-                        <div class="service-icon-box mb-4">
+                        <div class="service-icon-box mb-3">
                             <i class="bi @(string.IsNullOrWhiteSpace(service.IconClass) ? "bi-layers" : service.IconClass)"></i>
                         </div>
-                        <h3 class="h5 fw-bold mb-2">@service.Title</h3>
+                        <h3 class="h6 fw-bold mb-2">@service.Title</h3>
                         <p class="text-muted-custom small mb-0 lh-base flex-grow-1">@service.Description</p>
                     </div>
                 </div>
@@ -174,9 +217,9 @@
     <div class="container">
         <div class="d-flex flex-column flex-lg-row justify-content-between align-items-lg-end mb-4 gap-3 reveal">
             <div>
-                <span class="section-eyebrow">03 / Selected Work</span>
-                <div class="d-flex align-items-center gap-3 mt-2">
-                    <h2 class="h1 fw-bold mb-0">Featured Case Studies</h2>
+                <span class="section-eyebrow">Portfolio</span>
+                <div class="d-flex align-items-center gap-3 mt-1">
+                    <h2 class="h2 fw-bold mb-0">Projects &amp; Case Studies</h2>
                     <span id="visibleProjectsCount" class="badge rounded-pill px-3 py-2" style="background: var(--bg-elevated); color: var(--accent);">
                         @Model.Projects.Count project@(Model.Projects.Count == 1 ? "" : "s")
                     </span>
@@ -202,8 +245,8 @@
         {
             <div class="surface-card p-5 text-center reveal">
                 <i class="bi bi-folder2-open fs-1 text-accent mb-3 d-block"></i>
-                <h3 class="h5 fw-bold">No published case studies yet</h3>
-                <p class="text-muted-custom mb-3">Sign in to the Admin Panel to publish your first project.</p>
+                <h3 class="h5 fw-bold">No published projects yet</h3>
+                <p class="text-muted-custom mb-3">Sign in to the Admin Panel to publish a project.</p>
                 <a asp-controller="Admin" asp-action="CreateProject" class="btn btn-accent btn-sm px-4">Add Project</a>
             </div>
         }
@@ -224,7 +267,7 @@
                                 <img src="@project.ThumbnailUrl" alt="@project.Title" loading="lazy" />
                                 @if (project.IsFeatured)
                                 {
-                                    <span class="position-absolute top-0 end-0 m-3 badge rounded-pill px-3 py-2 bg-dark bg-opacity-75 text-warning border border-warning border-opacity-50">
+                                    <span class="position-absolute top-0 end-0 m-3 badge rounded-pill px-3 py-2 bg-dark bg-opacity-75 text-warning">
                                         <i class="bi bi-star-fill me-1"></i> Featured
                                     </span>
                                 }
@@ -255,8 +298,8 @@
                                 </div>
 
                                 <div class="d-flex align-items-center justify-content-between pt-2 border-top border-subtle small fw-semibold text-accent">
-                                    <span>Read Case Study</span>
-                                    <i class="bi bi-arrow-up-right"></i>
+                                    <span>View Case Study</span>
+                                    <i class="bi bi-arrow-right"></i>
                                 </div>
                             </div>
                         </article>
@@ -273,30 +316,42 @@
         <div class="surface-card p-4 p-lg-5 reveal">
             <div class="row g-5">
                 <div class="col-lg-5">
-                    <span class="section-eyebrow">04 / Contact</span>
-                    <h2 class="h1 fw-bold mt-2 mb-3">Let's Build Something Impactful</h2>
+                    <span class="section-eyebrow">Contact</span>
+                    <h2 class="h2 fw-bold mt-1 mb-3">Get in Touch</h2>
                     <p class="text-muted-custom mb-4">
-                        Have an upcoming web application, architecture challenge, or design project? Send a message directly and it goes straight to my Admin Inbox.
+                        Interested in collaborating or discussing an ASP.NET Core / SQL Server opportunity? Send a message below and it will appear directly in my Admin Inbox.
                     </p>
                     <div class="d-flex flex-column gap-3">
                         <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--bg-elevated);">
-                            <div class="service-icon-box" style="width:42px;height:42px;font-size:1.1rem;">
+                            <div class="service-icon-box" style="width:40px;height:40px;font-size:1.05rem;">
                                 <i class="bi bi-envelope"></i>
                             </div>
                             <div>
                                 <div class="small text-muted-custom">Email</div>
-                                <div class="fw-semibold">@Model.Profile.Email</div>
+                                <div class="fw-semibold small">@Model.Profile.Email</div>
                             </div>
                         </div>
+                        @if (!string.IsNullOrWhiteSpace(Model.Profile.Phone))
+                        {
+                            <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--bg-elevated);">
+                                <div class="service-icon-box" style="width:40px;height:40px;font-size:1.05rem;">
+                                    <i class="bi bi-telephone"></i>
+                                </div>
+                                <div>
+                                    <div class="small text-muted-custom">Phone</div>
+                                    <div class="fw-semibold small">@Model.Profile.Phone</div>
+                                </div>
+                            </div>
+                        }
                         @if (!string.IsNullOrWhiteSpace(Model.Profile.Location))
                         {
                             <div class="p-3 rounded-3 d-flex align-items-center gap-3" style="background: var(--bg-elevated);">
-                                <div class="service-icon-box" style="width:42px;height:42px;font-size:1.1rem;">
+                                <div class="service-icon-box" style="width:40px;height:40px;font-size:1.05rem;">
                                     <i class="bi bi-geo-alt"></i>
                                 </div>
                                 <div>
                                     <div class="small text-muted-custom">Location</div>
-                                    <div class="fw-semibold">@Model.Profile.Location</div>
+                                    <div class="fw-semibold small">@Model.Profile.Location</div>
                                 </div>
                             </div>
                         }
@@ -318,22 +373,22 @@
                         @Html.AntiForgeryToken()
                         <div class="col-md-6">
                             <label asp-for="ContactForm.SenderName" class="form-label small fw-semibold"></label>
-                            <input asp-for="ContactForm.SenderName" name="SenderName" class="form-control form-control-custom" placeholder="Jane Doe" required />
+                            <input asp-for="ContactForm.SenderName" name="SenderName" class="form-control form-control-custom" placeholder="Arjun Menon" required />
                             <span asp-validation-for="ContactForm.SenderName" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="ContactForm.SenderEmail" class="form-label small fw-semibold"></label>
-                            <input asp-for="ContactForm.SenderEmail" name="SenderEmail" type="email" class="form-control form-control-custom" placeholder="jane@company.com" required />
+                            <input asp-for="ContactForm.SenderEmail" name="SenderEmail" type="email" class="form-control form-control-custom" placeholder="arjun.menon@example.in" required />
                             <span asp-validation-for="ContactForm.SenderEmail" class="text-danger small"></span>
                         </div>
                         <div class="col-12">
                             <label asp-for="ContactForm.Subject" class="form-label small fw-semibold"></label>
-                            <input asp-for="ContactForm.Subject" name="Subject" class="form-control form-control-custom" placeholder="Project inquiry or collaboration" required />
+                            <input asp-for="ContactForm.Subject" name="Subject" class="form-control form-control-custom" placeholder="Regarding ASP.NET Core Web Application" required />
                             <span asp-validation-for="ContactForm.Subject" class="text-danger small"></span>
                         </div>
                         <div class="col-12">
                             <label asp-for="ContactForm.MessageBody" class="form-label small fw-semibold"></label>
-                            <textarea asp-for="ContactForm.MessageBody" name="MessageBody" rows="4" class="form-control form-control-custom" placeholder="Tell me about your timeline, goals, and requirements..." required></textarea>
+                            <textarea asp-for="ContactForm.MessageBody" name="MessageBody" rows="4" class="form-control form-control-custom" placeholder="Hi Meghana, I reviewed your portfolio and would like to discuss..." required></textarea>
                             <span asp-validation-for="ContactForm.MessageBody" class="text-danger small"></span>
                         </div>
                         <div class="col-12">
